@@ -3,7 +3,7 @@ import { getDatabase, ref, set, push, onValue, update, remove, serverTimestamp }
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ضع بيانات مشروع Firebase هنا بعد إنشائه. اتركها فارغة لتجربة الواجهة محلياً. */
-const firebaseConfig = { apiKey:"", authDomain:"", databaseURL:"", projectId:"", appId:"" };
+const firebaseConfig = { apiKey:"AIzaSyBc3jxSNCtXjCKFEu7eSu-PX6oMxU-wzKs", authDomain:"taxi-alhassan-12461.firebaseapp.com", databaseURL:"https://taxi-alhassan-12461-default-rtdb.europe-west1.firebasedatabase.app", projectId:"taxi-alhassan-12461", storageBucket:"taxi-alhassan-12461.firebasestorage.app", messagingSenderId:"44258609603", appId:"1:44258609603:web:ca78a70e58006080d6d576" };
 const firebaseReady = Object.values(firebaseConfig).every(Boolean);
 let db=null;
 if(firebaseReady){const app=initializeApp(firebaseConfig);getAuth(app);db=getDatabase(app);document.querySelector("#connection").textContent="Firebase متصل";}
