@@ -12,7 +12,7 @@
 <button class="tab active" data-panel="office">لوحة المكتب</button><button class="tab" data-panel="driver">لوحة السائق</button><button class="tab" data-panel="passenger">لوحة الراكب</button>
 </nav>
 <main>
-<section id="office" class="panel active">
+<section id="office" class="panel active"><div id="officeLogin" style="position:absolute;inset:0;z-index:1000;background:#101b2d;display:grid;place-items:center;padding:20px"><form id="officeLoginForm" class="card stack" style="width:min(400px,100%)"><h2>دخول مكتب تكسي الحسن</h2><label>اسم المستخدم<input id="officeUsername" value="alhassan" required></label><label>كلمة المرور<input id="officePassword" type="password" placeholder="أدخل كلمة المرور" required></label><button class="primary full">تسجيل الدخول</button><p id="officeLoginError" class="muted"></p></form></div>
 <div class="section-head"><div><h1>لوحة المكتب</h1><p>متابعة السائقين والطلبات مباشرة</p></div><button id="showLog" class="primary">سجل الطلبات</button></div>
 <div class="office-layout"><aside class="side">
 <div class="stats"><div><b id="driverCount">0</b><small>السائقون</small></div><div><b id="requestCount">0</b><small>الطلبات المفتوحة</small></div></div>

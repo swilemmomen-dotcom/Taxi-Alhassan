@@ -1,8 +1,6 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null",
-    "drivers": { "$id": { ".validate": "newData.hasChildren(['name','status'])" } },
-    "requests": { "$id": { ".validate": "newData.hasChildren(['createdAt','status','pickup','destination'])" } }
+    ".read": "auth != null && auth.uid == '5kYqDT8QS8PMXPOEA4p6kJY33OQ2'",
+    ".write": "auth != null && auth.uid == '5kYqDT8QS8PMXPOEA4p6kJY33OQ2'"
   }
 }

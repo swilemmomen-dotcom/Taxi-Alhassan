@@ -1,12 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, push, onValue, update, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ضع بيانات مشروع Firebase هنا بعد إنشائه. اتركها فارغة لتجربة الواجهة محلياً. */
 const firebaseConfig = { apiKey:"AIzaSyBc3jxSNCtXjCKFEu7eSu-PX6oMxU-wzKs", authDomain:"taxi-alhassan-12461.firebaseapp.com", databaseURL:"https://taxi-alhassan-12461-default-rtdb.europe-west1.firebasedatabase.app", projectId:"taxi-alhassan-12461", storageBucket:"taxi-alhassan-12461.firebasestorage.app", messagingSenderId:"44258609603", appId:"1:44258609603:web:ca78a70e58006080d6d576" };
 const firebaseReady = Object.values(firebaseConfig).every(Boolean);
-let db=null;
-if(firebaseReady){const app=initializeApp(firebaseConfig);getAuth(app);db=getDatabase(app);document.querySelector("#connection").textContent="Firebase متصل";}
+let db=null, auth=null, currentUser=null;
+if(firebaseReady){const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);document.querySelector("#connection").textContent="Firebase متصل";}
 
 const $=s=>document.querySelector(s), toast=t=>{const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)};
 let drivers=[], requests=[], driverMap,officeMap,passengerMap,driverMarker=null,loc=null,sound=true,driverId="10";
@@ -21,6 +21,7 @@ function watchFirebase(){if(!db)return;onValue(ref(db,"drivers"),s=>{drivers=Obj
 async function saveDriver(d){if(db)await set(ref(db,`drivers/${d.id}`),d);else{const i=drivers.findIndex(x=>x.id===d.id);if(i>=0)drivers[i]=d;else drivers.push(d);render()}}
 async function saveRequest(r){if(db){const x=push(ref(db,"requests"));r.id=x.key;await set(x,r)}else{r.id="demo-"+Date.now();requests.unshift(r);render()}}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#"+b.dataset.panel).classList.add("active");setTimeout(()=>{({office:officeMap,driver:driverMap,passenger:passengerMap})[b.dataset.panel].invalidateSize()},100)});
+onAuthStateChanged(auth,user=>{currentUser=user;if(user){document.querySelector("#officeLogin").style.display="none";document.querySelector("#connection").textContent="تم تسجيل الدخول";watchFirebase()}else{document.querySelector("#officeLogin").style.display="grid";document.querySelector("#connection").textContent="غير مسجل الدخول"}});document.querySelector("#officeLoginForm").onsubmit=async e=>{e.preventDefault();const username=document.querySelector("#officeUsername").value.trim();const password=document.querySelector("#officePassword").value;if(username!=="alhassan"){document.querySelector("#officeLoginError").textContent="اسم المستخدم غير صحيح";return}try{await signInWithEmailAndPassword(auth,"alhassan@taxi-alhassan.app",password);document.querySelector("#officeLoginError").textContent=""}catch(err){document.querySelector("#officeLoginError").textContent="تعذر تسجيل الدخول. تحقق من كلمة المرور."}};
 officeMap=mapInit("officeMap");driverMap=mapInit("driverMap");passengerMap=mapInit("passengerMap");
 $("#addDriver").onsubmit=async e=>{e.preventDefault();const d={id:String(Date.now()).slice(-6),name:$("#driverName").value,phone:$("#driverPhone").value,status:$("#driverStatus").value,lat:31.95+(Math.random()-.5)*.15,lng:35.23+(Math.random()-.5)*.15,updatedAt:Date.now()};await saveDriver(d);e.target.reset();toast("تمت إضافة السائق التجريبي")};
 $("#driversList").onclick=async e=>{const id=e.target.dataset.remove;if(!id)return;if(db)await remove(ref(db,"drivers/"+id));else{drivers=drivers.filter(d=>d.id!==id);render()}};
@@ -32,4 +33,4 @@ $("#rideForm").onsubmit=async e=>{e.preventDefault();const r={passenger:$("#pass
 function dist(a,b){return Math.hypot((a.lat||0)-b.lat,(a.lng||0)-b.lng)}
 document.addEventListener("click",async e=>{const accept=e.target.dataset.accept,reject=e.target.dataset.reject,cancel=e.target.dataset.cancel;if(accept){const r=requests.find(x=>x.id===accept);if(r){r.status="accepted";if(db)await update(ref(db,"requests/"+accept),{status:"accepted"});else render();const d=drivers.find(x=>String(x.id)===driverId);if(d){d.status="accepted";await saveDriver(d)}toast("تم قبول الطلب")}}if(reject){const r=requests.find(x=>x.id===reject);if(r){const rejected=String(r.driverId);const next=drivers.filter(d=>d.status==="available"&&String(d.id)!==rejected).sort((a,b)=>dist(a,loc||{lat:31.95,lng:35.23})-dist(b,loc||{lat:31.95,lng:35.23}))[0];const patch={driverId:next?String(next.id):"",status:next?"pending":"office"};if(db)await update(ref(db,"requests/"+reject),patch);else Object.assign(r,patch);if(!next)toast("لا يوجد سائق آخر؛ عاد الطلب للمكتب");else toast("تم تحويل الطلب للسائق التالي");render()}}if(cancel){if(db)await update(ref(db,"requests/"+cancel),{status:"cancelled"});else{const r=requests.find(x=>x.id===cancel);if(r)r.status="cancelled";render()}}});
 $("#soundBtn").onclick=()=>{sound=!sound;$("#soundBtn").textContent=sound?"🔔 الصوت: يعمل":"🔕 الصوت: متوقف"};
-if(!firebaseReady){drivers=[{id:"10",name:"سائق تجريبي 10",status:"available",lat:32.22,lng:35.26},{id:"11",name:"سائق تجريبي 11",status:"busy",lat:31.90,lng:35.20}];render()}else watchFirebase();
+if(!firebaseReady){drivers=[{id:"10",name:"سائق تجريبي 10",status:"available",lat:32.22,lng:35.26},{id:"11",name:"سائق تجريبي 11",status:"busy",lat:31.90,lng:35.20}];render()}
