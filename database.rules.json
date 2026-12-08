@@ -1,0 +1,8 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "drivers": { "$id": { ".validate": "newData.hasChildren(['name','status'])" } },
+    "requests": { "$id": { ".validate": "newData.hasChildren(['createdAt','status','pickup','destination'])" } }
+  }
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تكسي الحسن</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brand-icon">🚕</span><div><b>تكسي الحسن</b><small>نظام إدارة الرحلات</small></div></div><div class="top-right"><span id="connection" class="pill">وضع تجريبي</span><button id="soundBtn" class="ghost">🔔 الصوت: يعمل</button></div></header>
+<nav class="tabs">
+<button class="tab active" data-panel="office">لوحة المكتب</button><button class="tab" data-panel="driver">لوحة السائق</button><button class="tab" data-panel="passenger">لوحة الراكب</button>
+</nav>
+<main>
+<section id="office" class="panel active">
+<div class="section-head"><div><h1>لوحة المكتب</h1><p>متابعة السائقين والطلبات مباشرة</p></div><button id="showLog" class="primary">سجل الطلبات</button></div>
+<div class="office-layout"><aside class="side">
+<div class="stats"><div><b id="driverCount">0</b><small>السائقون</small></div><div><b id="requestCount">0</b><small>الطلبات المفتوحة</small></div></div>
+<h3>إدارة السائقين</h3><form id="addDriver" class="stack"><input id="driverName" placeholder="اسم السائق" required><input id="driverPhone" placeholder="رقم الهاتف"><select id="driverStatus"><option value="available">متوفر</option><option value="offline">خارج الخدمة</option></select><button class="primary">إضافة سائق تجريبي</button></form>
+<div class="subhead"><h3>السائقون</h3><button id="toggleDrivers" class="ghost">إظهار/إخفاء</button></div><div id="driversList" class="drivers-list"></div>
+</aside><div class="map-wrap"><div id="officeMap" class="map"></div><div class="map-legend"><span>🟡 متوفر</span><span>🟢 قبل الطلب</span><span>🔴 مشغول</span><span>🔵 في الرحلة</span><span>⚪ خارج الخدمة</span></div></div></div>
+<div id="logPanel" class="log-panel hidden"><div class="subhead"><h3>سجل الطلبات</h3><button id="closeLog" class="ghost">إغلاق</button></div><div id="officeRequests"></div><small>تحذف الطلبات تلقائياً بعد 24 ساعة من وقت إنشائها.</small></div>
+</section>
+<section id="driver" class="panel">
+<div class="section-head"><div><h1>لوحة السائق</h1><p>حدّث حالتك وشارك موقعك لاستقبال الطلبات</p></div><span id="driverState" class="pill">غير متصل</span></div>
+<div class="driver-layout"><div class="driver-map"><div id="driverMap" class="map"></div></div><div class="driver-tools"><div class="card"><h3>حساب السائق التجريبي</h3><input id="driverLogin" placeholder="رقم السائق" value="10"><button id="driverConnect" class="primary full">تحديث حالتي ومشاركة موقعي</button><select id="driverNewStatus"><option value="available">متوفر</option><option value="busy">مشغول</option><option value="offline">خارج الخدمة</option></select></div><div class="card"><h3>الطلبات الواردة</h3><div id="driverRequests" class="request-list"><p class="muted">لا توجد طلبات حالياً.</p></div></div></div></div>
+</section>
+<section id="passenger" class="panel">
+<div class="section-head"><div><h1>اطلب تكسي</h1><p>حدد موقع الانطلاق واكتب وجهتك</p></div></div>
+<div class="passenger-layout"><div class="passenger-map"><div id="passengerMap" class="map"></div></div><div class="passenger-tools"><form id="rideForm" class="card stack"><label>اسم الراكب<input id="passengerName" placeholder="الاسم" required></label><label>رقم الهاتف<input id="passengerPhone" placeholder="رقم الهاتف" required></label><label>موقع الانطلاق<input id="pickup" placeholder="موقعي الحالي أو اكتب الموقع" required></label><button type="button" id="locateMe" class="secondary">استخدم موقعي الحالي</button><label>الوجهة<input id="destination" placeholder="اكتب الوجهة" required></label><label>نوع المركبة<select id="vehicle"><option value="4">سيارة 4 ركاب</option><option value="7">باص 7 ركاب</option></select></label><label>طريقة الدفع<select id="payment"><option value="cash">كاش</option><option value="card">فيزا</option></select></label><label>طريقة إرسال الطلب<select id="dispatch"><option value="nearest">أقرب سائق متوفر</option><option value="office">إلى المكتب</option></select></label><button class="primary full">اطلبني الآن</button><small class="muted">لا يوجد عداد أو تسعير تلقائي. الأجرة باتفاق الراكب والسائق.</small></form></div></div>
+</section>
+</main>
+<div id="toast" class="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
